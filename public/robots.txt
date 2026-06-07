@@ -1,0 +1,14 @@
+# Allow all reputable crawlers
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Google AdSense crawler — must be allowed for ad serving & approval
+User-agent: Mediapartners-Google
+Allow: /
+
+# Google AdSense site verification crawler
+User-agent: AdsBot-Google
+Allow: /
+
+Sitemap: https://warlife.in/sitemap-index.xml

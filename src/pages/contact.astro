@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+---
+
+<BaseLayout title="Contact" description={`Write to ${SITE.author}. Questions, thoughts, or a story to share — the door is open.`}>
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="pointer-events-none absolute right-[-5%] top-[-30%] -z-10 h-[40vh] w-[40vh] rounded-full bg-leaf/15 blur-[90px]"></div>
+    <div class="wrap py-14 sm:py-20">
+      <span class="kicker">Letters</span>
+      <h1 class="mt-4 font-display text-5xl font-extrabold tracking-tight text-ink sm:text-7xl">Get in touch</h1>
+      <p class="mt-4 max-w-lg text-lg text-muted">A question, a thought, or a story worth telling — every letter is read.</p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <aside class="reveal">
+        <h2 class="text-3xl">Write to the desk</h2>
+        <p class="mt-3 text-muted">Whether it's a note on a piece, a collaboration, or simply a hello — I'd be glad to hear from you.</p>
+        <ul class="mt-8 flex flex-col">
+          <li class="flex flex-col gap-1 border-t border-line py-4"><span class="kicker">Email</span><span class="text-ink">{SITE.email}</span></li>
+          <li class="flex flex-col gap-1 border-t border-line py-4"><span class="kicker">The Journal</span><span class="text-ink">New writing each week</span></li>
+          <li class="flex flex-col gap-1 border-t border-line py-4"><span class="kicker">Reply time</span><span class="text-ink">Usually a few days</span></li>
+        </ul>
+      </aside>
+
+      <form class="reveal rounded-[2rem] border border-line bg-surface p-6 sm:p-9" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/contact/?success=true">
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="hidden"><label>Leave blank<input name="bot-field" /></label></p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><label for="name" class="mb-2 block font-sans text-xs font-bold uppercase tracking-widest text-muted">Name</label><input type="text" id="name" name="name" required class="field" /></div>
+          <div><label for="email" class="mb-2 block font-sans text-xs font-bold uppercase tracking-widest text-muted">Email</label><input type="email" id="email" name="email" required class="field" /></div>
+        </div>
+        <div class="mt-4"><label for="subject" class="mb-2 block font-sans text-xs font-bold uppercase tracking-widest text-muted">Subject</label><input type="text" id="subject" name="subject" required class="field" /></div>
+        <div class="mt-4"><label for="message" class="mb-2 block font-sans text-xs font-bold uppercase tracking-widest text-muted">Message</label><textarea id="message" name="message" rows="6" required class="field resize-y"></textarea></div>
+        <button type="submit" class="btn mt-6">Send the letter</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>

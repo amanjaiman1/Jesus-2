@@ -1,0 +1,36 @@
+---
+import { ADSENSE } from '../consts';
+
+interface Props {
+  slot?: string;
+  format?: string;
+  layout?: string;
+  label?: string;
+}
+const {
+  slot = ADSENSE.slots.display,
+  format = 'auto',
+  layout,
+  label = 'Advertisement',
+} = Astro.props;
+
+const live = Boolean(ADSENSE.client && slot);
+---
+
+<aside class="ad-slot" aria-label="advertisement">
+  <span class="ad-label">{label}</span>
+  {live ? (
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={ADSENSE.client}
+      data-ad-slot={slot}
+      data-ad-format={format}
+      data-ad-layout={layout}
+      data-full-width-responsive="true"
+    />
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  ) : (
+    <div class="ad-placeholder">Ad space — configure AdSense in <code>src/consts.ts</code></div>
+  )}
+</aside>

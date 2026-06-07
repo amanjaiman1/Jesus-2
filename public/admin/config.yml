@@ -1,0 +1,69 @@
+backend:
+  name: git-gateway
+  branch: master
+
+# To use the GitHub backend instead of git-gateway (e.g. on Cloudflare Pages):
+# backend:
+#   name: github
+#   repo: your-username/warlife-astro
+#   branch: master
+
+# Editorial workflow adds Draft -> In Review -> Ready states with a kanban board.
+publish_mode: editorial_workflow
+
+media_folder: "public/images/posts"
+public_folder: "/images/posts"
+
+site_url: https://warlife.in
+display_url: https://warlife.in
+logo_url: https://warlife.in/favicon.svg
+
+collections:
+  - name: "blog"
+    label: "Blog Posts"
+    label_singular: "Post"
+    description: "Write, edit, and schedule articles for Warlife."
+    folder: "src/content/blog"
+    create: true
+    slug: "{{slug}}"
+    extension: "md"
+    format: "frontmatter"
+    preview_path: "blog/{{slug}}"
+    summary: "{{title}} — {{category}} · {{date | date('MMM D, YYYY')}}"
+    sortable_fields: ["date", "title", "category"]
+    view_groups:
+      - label: "Category"
+        field: category
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true, hint: "Aim for under 60 characters for clean SEO titles." }
+      - { label: "Publish Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+      - label: "Description (SEO + social)"
+        name: "description"
+        widget: "text"
+        required: true
+        hint: "150–160 characters. Shown in search results, social cards, and post previews."
+        pattern: ['^.{20,200}$', "Keep it between 20 and 200 characters."]
+      - label: "Category"
+        name: "category"
+        widget: "select"
+        default: "Stories"
+        options:
+          - "Stories"
+          - "World"
+          - "Philosophy"
+          - "Brave's Stories"
+          - "Uncategorized"
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        required: false
+        allow_add: true
+        hint: "Lowercase topics help readers find related work (e.g. bravery, philosophy)."
+        field: { label: "Tag", name: "tag", widget: "string" }
+      - { label: "Featured Image", name: "image", widget: "image", required: true, hint: "Wide 16:9 images look best (e.g. 1200×675)." }
+      - { label: "Author", name: "author", widget: "string", default: "Aman Jaiman" }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, hint: "Drafts are hidden from the live site." }
+      - label: "Body"
+        name: "body"
+        widget: "markdown"
+        hint: "Write naturally. Use H2/H3 headings to build the table of contents automatically."

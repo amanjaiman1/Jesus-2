@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+import { readingTime } from '../../utils/reading-time';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => {
+    // Related: same category first, then most recent, excluding self
+    const related = posts
+      .filter((p) => p.id !== post.id)
+      .sort((a, b) => {
+        const aScore = a.data.category === post.data.category ? 1 : 0;
+        const bScore = b.data.category === post.data.category ? 1 : 0;
+        if (aScore !== bScore) return bScore - aScore;
+        return b.data.date.valueOf() - a.data.date.valueOf();
+      })
+      .slice(0, 3);
+    return { params: { slug: post.id }, props: { post, related } };
+  });
+}
+
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
+const rt = readingTime(post.body || '');
+---
+
+<BlogPostLayout
+  title={post.data.title}
+  description={post.data.description}
+  date={post.data.date.toISOString()}
+  category={post.data.category}
+  tags={post.data.tags}
+  image={post.data.image}
+  author={post.data.author}
+  readMinutes={rt.minutes}
+  words={rt.words}
+  headings={headings}
+  related={related}
+>
+  <Content />
+</BlogPostLayout>

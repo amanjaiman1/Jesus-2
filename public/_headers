@@ -1,0 +1,35 @@
+# Netlify custom headers for performance
+
+# Hashed Astro assets — immutable forever
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+# Images — long cache
+/images/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# Fonts — long cache (if self-hosted later)
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+# HTML — always revalidate for freshness
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/blog/*
+  Cache-Control: public, max-age=0, must-revalidate
+/about
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# search.json — 1 hour cache
+/search.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Security on all routes
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

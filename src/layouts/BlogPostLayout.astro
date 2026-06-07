@@ -1,0 +1,206 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Ad from '../components/Ad.astro';
+import Comments from '../components/Comments.astro';
+import { SITE, slugify } from '../consts';
+import { formatDate } from '../utils/reading-time';
+
+interface Heading { depth: number; slug: string; text: string; }
+interface Props {
+  title: string; description: string; date: string; modified?: string;
+  category: string; tags: string[]; image: string; author: string;
+  readMinutes: number; words: number; headings: Heading[]; related: any[];
+}
+const {
+  title, description, date, modified, category, tags, image, author,
+  readMinutes, words, headings, related,
+} = Astro.props;
+
+const formattedDate = formatDate(date);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const shareUrl = Astro.url.href;
+
+const articleSchema = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: title, description, image: new URL(image, SITE.url).toString(),
+  datePublished: date, dateModified: modified || date,
+  author: { '@type': 'Person', name: author },
+  publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: new URL(SITE.logo, SITE.url).toString() } },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(`/blog/${Astro.params.slug}`, SITE.url).toString() },
+  keywords: tags.join(', '), wordCount: words,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE.url}/blog` },
+    { '@type': 'ListItem', position: 3, name: category, item: `${SITE.url}/blog/category/${slugify(category)}` },
+    { '@type': 'ListItem', position: 4, name: title },
+  ],
+};
+---
+
+<BaseLayout
+  title={title} description={description} image={image} type="article"
+  publishedTime={date} modifiedTime={modified || date}
+  structuredData={[articleSchema, breadcrumbSchema]}
+>
+  <!-- Reading progress -->
+  <div id="progress" class="fixed left-0 top-0 z-[250] h-1 w-0 bg-lime"></div>
+
+  <article>
+    <!-- Header (centered) -->
+    <header class="relative overflow-hidden">
+      <div class="pointer-events-none absolute left-1/2 top-[-30%] -z-10 h-[50vh] w-[50vh] -translate-x-1/2 rounded-full bg-leaf/10 blur-[100px]"></div>
+      <div class="measure pt-12 pb-8 text-center sm:pt-16">
+        <nav class="flex items-center justify-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-muted" aria-label="Breadcrumb">
+          <a href="/blog" class="hover:text-leaf">Journal</a>
+          <span>·</span>
+          <a href={`/blog/category/${slugify(category)}`} class="text-leaf">{category}</a>
+        </nav>
+        <h1 class="mx-auto mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">{title}</h1>
+        <p class="mx-auto mt-6 max-w-xl text-lg text-muted sm:text-xl">{description}</p>
+        <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-[0.68rem] uppercase tracking-widest text-muted sm:gap-x-3 sm:text-xs">
+          {author === SITE.author ? (
+            <img src={SITE.logo} alt={author} width="28" height="28" class="h-7 w-7 rounded-full object-cover ring-2 ring-leaf-soft sm:h-9 sm:w-9" />
+          ) : (
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-forest text-[0.6rem] font-bold text-cream ring-2 ring-leaf-soft sm:h-9 sm:w-9 sm:text-sm">{author.charAt(0)}</span>
+          )}
+          <span class="font-bold text-ink">{author}</span>
+          <span class="hidden h-1 w-1 rounded-full bg-faint sm:inline-block"></span>
+          <time datetime={new Date(date).toISOString()}>{formattedDate}</time>
+          <span class="hidden h-1 w-1 rounded-full bg-faint sm:inline-block"></span>
+          <span>{readMinutes} min read</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Featured image -->
+    <figure class="wrap my-8 sm:my-10">
+      <img src={image} alt={title} width="1280" height="720" loading="eager" decoding="async" fetchpriority="high" class="max-h-[70vh] w-full rounded-[2rem] border border-line bg-bg2 object-contain shadow-xl shadow-forest/5" />
+    </figure>
+
+    <!-- Floating TOC (does not shift the centered column) -->
+    {toc.length > 1 && (
+      <aside class="fixed left-6 top-32 z-30 hidden w-52 2xl:block" aria-label="Contents">
+        <span class="kicker mb-3">Contents</span>
+        <ul class="border-l border-line">
+          {toc.map((h) => (
+            <li class={h.depth === 3 ? 'pl-3' : ''}>
+              <a href={`#${h.slug}`} data-toc={h.slug} class="-ml-px block border-l-2 border-transparent py-1.5 pl-3 font-sans text-sm text-muted transition-colors hover:text-ink">{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+
+    <!-- Body (centered + wide) -->
+    <div class="measure">
+      <div id="article-body" class="prose">
+        <slot />
+      </div>
+
+      <Ad layout="in-article" format="fluid" slot={undefined} label="Advertisement" />
+
+      {tags.length > 0 && (
+        <div class="mt-10 border-t border-line pt-6">
+          <span class="kicker mb-3">Filed under</span>
+          <div class="flex flex-wrap gap-2">
+            {tags.map((tag) => <a href={`/blog/tag/${slugify(tag)}`} class="pill">#{tag}</a>)}
+          </div>
+        </div>
+      )}
+
+      <!-- Share -->
+      <div class="mt-6 flex flex-wrap items-center gap-4 border-y border-line py-5">
+        <span class="kicker">Share</span>
+        <div class="flex flex-wrap gap-2">
+          <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" class="rounded-full border border-line px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition-colors hover:border-leaf hover:bg-forest hover:text-cream">Twitter</a>
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" class="rounded-full border border-line px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition-colors hover:border-leaf hover:bg-forest hover:text-cream">Facebook</a>
+          <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" class="rounded-full border border-line px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition-colors hover:border-leaf hover:bg-forest hover:text-cream">LinkedIn</a>
+          <button id="copy-link" class="rounded-full border border-line px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition-colors hover:border-leaf hover:bg-forest hover:text-cream">Copy link</button>
+        </div>
+      </div>
+
+      <!-- Author box -->
+      <div class="mt-8 flex flex-col gap-5 rounded-[2rem] border border-line bg-bg2 p-7 sm:flex-row">
+        {author === SITE.author ? (
+          <img src={SITE.logo} alt={author} width="80" height="80" class="h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-leaf-soft" />
+        ) : (
+          <span class="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-forest text-2xl font-bold text-cream ring-2 ring-leaf-soft">{author.charAt(0)}</span>
+        )}
+        <div>
+          <span class="kicker">The Author</span>
+          <h3 class="mt-1.5 font-display text-2xl font-bold text-ink">{author}</h3>
+          {author === SITE.author ? (
+            <>
+              <p class="mt-2 text-[0.95rem] text-muted">{SITE.description}</p>
+              <a href="/about" class="arrow-link mt-3">Full biography
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </>
+          ) : (
+            <p class="mt-2 text-[0.95rem] text-muted">Guest contributor to {SITE.name}.</p>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <Comments articleId={Astro.params.slug || ''} articleTitle={title} />
+
+    <!-- Related -->
+    {related.length > 0 && (
+      <section class="mt-16 border-t border-line bg-bg2 py-16 sm:py-20">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <span class="kicker">Keep reading</span>
+              <h2 class="mt-3 text-3xl sm:text-4xl">Further reading</h2>
+            </div>
+            <a href="/blog" class="arrow-link">The archive
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+          <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p) => <PostCard post={p} />)}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <script>
+    const bar = document.getElementById('progress');
+    const body = document.getElementById('article-body');
+    const onScroll = () => {
+      if (!bar || !body) return;
+      const start = (body as HTMLElement).offsetTop;
+      const total = (body as HTMLElement).offsetHeight;
+      const pct = Math.min(100, Math.max(0, ((window.scrollY + window.innerHeight - start) / total) * 100));
+      bar.style.width = pct + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const tocLinks = Array.from(document.querySelectorAll('[data-toc]')) as HTMLElement[];
+    if (tocLinks.length) {
+      const els = tocLinks.map((l) => document.getElementById(l.getAttribute('data-toc') || '')).filter(Boolean) as HTMLElement[];
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            tocLinks.forEach((l) => l.classList.remove('!border-leaf', '!text-leaf'));
+            tocLinks.find((l) => l.getAttribute('data-toc') === e.target.id)?.classList.add('!border-leaf', '!text-leaf');
+          }
+        });
+      }, { rootMargin: '-100px 0px -70% 0px' });
+      els.forEach((h) => spy.observe(h));
+    }
+
+    const copyBtn = document.getElementById('copy-link');
+    copyBtn?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(window.location.href); const t = copyBtn.textContent; copyBtn.textContent = 'Copied!'; setTimeout(() => (copyBtn.textContent = t), 1400); } catch (e) {}
+    });
+  </script>
+</BaseLayout>

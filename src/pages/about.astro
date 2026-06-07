@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../consts';
+
+const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+const categories = [...new Set(posts.map((p) => p.data.category))].length;
+
+const personSchema = {
+  '@context': 'https://schema.org', '@type': 'Person',
+  name: SITE.author, description: SITE.description, url: `${SITE.url}/about`,
+  image: new URL(SITE.logo, SITE.url).toString(),
+};
+---
+
+<BaseLayout title="About" description={`Meet ${SITE.author} — the writer behind Warlife, a journal of bravery, philosophy, and the human condition.`} structuredData={personSchema}>
+  <section class="relative overflow-hidden">
+    <div class="pointer-events-none absolute left-[-8%] top-[-20%] -z-10 h-[50vh] w-[50vh] rounded-full bg-leaf/15 blur-[100px]"></div>
+    <div class="wrap grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.2fr_0.8fr]">
+      <div class="reveal">
+        <span class="kicker">Colophon</span>
+        <h1 class="mt-4 font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">I write about the courage it takes to be human.</h1>
+        <p class="mt-6 max-w-lg text-lg text-muted">Welcome to Warlife — a one-person journal where stories of valour meet reflections on meaning. I'm {SITE.author}.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/blog" class="btn">Read the journal</a>
+          <a href="/contact" class="btn btn-ghost">Get in touch</a>
+        </div>
+      </div>
+      <div class="reveal relative mx-auto w-full max-w-sm lg:justify-self-center">
+        <div class="animate-blob overflow-hidden bg-leaf-soft shadow-2xl shadow-forest/15" style="border-radius: var(--radius-blob)">
+          <img src="/images/author-photo.jpeg" alt={`${SITE.author}, author of Warlife`} width="500" height="620" class="aspect-[4/5] w-full object-cover object-center" />
+        </div>
+        <span class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-forest px-4 py-2 font-sans text-xs font-bold uppercase tracking-widest text-lime">{SITE.author}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-forest text-cream">
+    <div class="wrap grid grid-cols-3 gap-6 py-12 text-center">
+      <div><div class="font-display text-4xl font-extrabold sm:text-5xl">{posts.length}</div><div class="mt-1 font-sans text-xs uppercase tracking-widest text-cream/60">Pieces published</div></div>
+      <div class="border-x border-cream/15"><div class="font-display text-4xl font-extrabold sm:text-5xl">{categories}</div><div class="mt-1 font-sans text-xs uppercase tracking-widest text-cream/60">Themes explored</div></div>
+      <div><div class="font-display text-4xl font-extrabold sm:text-5xl">{new Date().getFullYear()}</div><div class="mt-1 font-sans text-xs uppercase tracking-widest text-cream/60">Founded</div></div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-24">
+    <div class="measure reveal">
+      <div class="prose">
+        <p>Some people are drawn to the spotlight; I have always been drawn to the people standing just outside it — the soldier who runs toward danger, the stranger who makes a quiet sacrifice, the friend who stays when leaving would be easier.</p>
+        <h2>Why "Warlife"?</h2>
+        <p>Life, in many ways, is a series of small wars: against fear, against doubt, against the temptation to look away. The stories I tell here — of valour on real battlefields and of the gentler heroism we rarely notice — are my attempt to honour those who fight them well.</p>
+        <h2>What you'll find</h2>
+        <p>Tales of military courage and sacrifice. Philosophy that asks more questions than it answers. Honest writing about relationships, solitude, and the strange business of being alive. Every piece is written to linger a little longer than the time it took to read.</p>
+        <blockquote>Stories have the power to change perspectives.</blockquote>
+        <p>Thank you for being here. Stay a while, read something that moves you, and — if you feel like it — write back.</p>
+      </div>
+    </div>
+  </section>
+
+  <Newsletter variant="soft" />
+</BaseLayout>

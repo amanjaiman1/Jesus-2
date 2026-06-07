@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The page you are looking for has wandered off." noindex={true}>
+  <section class="relative grid min-h-[70vh] place-items-center overflow-hidden text-center">
+    <div class="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[40vh] w-[40vh] -translate-x-1/2 rounded-full bg-leaf/15 blur-[100px]"></div>
+    <div class="wrap flex flex-col items-center">
+      <span class="font-display text-[7rem] font-extrabold leading-none text-forest dark:text-leaf sm:text-[12rem]">404</span>
+      <span class="kicker mt-4">Off the trail</span>
+      <h1 class="mt-4 font-display text-4xl font-extrabold sm:text-5xl">This page wandered off.</h1>
+      <p class="mt-4 max-w-md text-lg text-muted">The piece you're looking for may have been moved, renamed, or never planted. Let's get you back to familiar ground.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn">Back home</a>
+        <a href="/blog" class="btn btn-ghost">Browse the journal</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { slugify } from '../../consts';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const categories = [...new Set(posts.map((p) => p.data.category))];
+---
+
+<BaseLayout title="The Journal" description="The complete archive of essays, stories, and reflections from Warlife — bravery, philosophy, and the world.">
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="pointer-events-none absolute right-[-5%] top-[-30%] -z-10 h-[40vh] w-[40vh] rounded-full bg-leaf/15 blur-[90px]"></div>
+    <div class="wrap py-14 sm:py-20">
+      <span class="kicker">The Archive</span>
+      <h1 class="mt-4 font-display text-5xl font-extrabold tracking-tight text-ink sm:text-7xl">The Journal</h1>
+      <p class="mt-4 max-w-lg text-lg text-muted">Every essay, story, and reflection — {posts.length} pieces in all.</p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="wrap">
+      <!-- Toolbar: filters + sort + search -->
+      <div class="mb-10 flex flex-wrap items-center gap-4 border-b border-line pb-5">
+        <div class="flex flex-wrap gap-2" id="filters">
+          <button class="filter-chip is-active" data-cat="all">All</button>
+          {categories.map((cat) => <button class="filter-chip" data-cat={slugify(cat)}>{cat}</button>)}
+        </div>
+
+        <div class="ml-auto flex flex-wrap items-center gap-3">
+          <!-- Sort dropdown -->
+          <div class="relative">
+            <select id="sort-select" aria-label="Sort articles" class="field !w-auto !rounded-full !py-2 !pl-4 !pr-9 appearance-none font-sans text-sm font-semibold">
+              <option value="latest">Latest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="a-z">A → Z</option>
+              <option value="z-a">Z → A</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+
+          <!-- Search -->
+          <input type="text" id="blog-filter-input" placeholder="Search…" aria-label="Filter articles" class="field !w-auto !rounded-full sm:min-w-[200px]" />
+        </div>
+      </div>
+
+      <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3" id="posts-grid">
+        {posts.map((post) => (
+          <div class="post-item" data-cat={slugify(post.data.category)} data-title={post.data.title.toLowerCase()} data-desc={post.data.description.toLowerCase()} data-tags={(post.data.tags || []).join(' ').toLowerCase()} data-date={post.data.date.toISOString()}>
+            <PostCard post={post} />
+          </div>
+        ))}
+      </div>
+      <p class="hidden py-12 text-center font-display text-xl text-muted" id="no-results">No pieces match your filter.</p>
+    </div>
+  </section>
+
+  <script>
+    const chips = Array.from(document.querySelectorAll('.filter-chip')) as HTMLElement[];
+    const grid = document.getElementById('posts-grid')!;
+    const items = Array.from(document.querySelectorAll('.post-item')) as HTMLElement[];
+    const input = document.getElementById('blog-filter-input') as HTMLInputElement;
+    const sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
+    const noResults = document.getElementById('no-results');
+    let activeCat = 'all';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q');
+    if (initialQ && input) input.value = initialQ;
+
+    // Sort items in the DOM
+    const sortItems = () => {
+      const mode = sortSelect.value;
+      const sorted = [...items].sort((a, b) => {
+        if (mode === 'latest') return new Date(b.dataset.date!).getTime() - new Date(a.dataset.date!).getTime();
+        if (mode === 'oldest') return new Date(a.dataset.date!).getTime() - new Date(b.dataset.date!).getTime();
+        if (mode === 'a-z') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        if (mode === 'z-a') return (b.dataset.title || '').localeCompare(a.dataset.title || '');
+        return 0;
+      });
+      sorted.forEach((el) => grid.appendChild(el));
+    };
+
+    // Filter items
+    const apply = () => {
+      const q = (input?.value || '').trim().toLowerCase();
+      let shown = 0;
+      items.forEach((item) => {
+        const matchCat = activeCat === 'all' || item.dataset.cat === activeCat;
+        const matchQ = !q || `${item.dataset.title} ${item.dataset.desc} ${item.dataset.tags}`.includes(q);
+        const show = matchCat && matchQ;
+        item.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      if (noResults) noResults.classList.toggle('hidden', shown !== 0);
+    };
+
+    // Event listeners
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('is-active'));
+      chip.classList.add('is-active');
+      activeCat = chip.dataset.cat || 'all';
+      apply();
+    }));
+    input?.addEventListener('input', apply);
+    sortSelect?.addEventListener('change', () => { sortItems(); apply(); });
+
+    // Init
+    if (initialQ) apply();
+  </script>
+
+  <style>
+    .filter-chip {
+      border-radius: 9999px; border: 1px solid var(--line); background: var(--surface);
+      padding: 0.5rem 1.1rem; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: all 0.2s ease;
+    }
+    .filter-chip:hover { color: var(--ink); border-color: var(--leaf); }
+    .filter-chip.is-active { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+  </style>
+</BaseLayout>

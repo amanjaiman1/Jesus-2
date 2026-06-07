@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+/* Dark mode driven by [data-theme="dark"] on <html> */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ==========================================================================
+   WARLIFE — "The Greenhouse"
+   A fresh, botanical green palette (houseplants) blended with bold, energetic
+   typography & dynamic layout (basketball academy). Built on Tailwind v4.
+   ========================================================================== */
+@theme {
+  /* Semantic colors map to CSS vars so they adapt to light/dark */
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-forest: var(--forest);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-lime: var(--lime);
+  --color-cream: var(--cream);
+
+  /* Fonts */
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-blob: 42% 58% 63% 37% / 41% 44% 56% 59%;
+
+  /* Custom animations */
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-blob: blob 16s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --animate-spin-slow: spin 26s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-22px) rotate(calc(var(--r, 0deg) + 6deg)); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes blob {
+    0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+    33% { border-radius: 67% 33% 47% 53% / 37% 62% 38% 63%; }
+    66% { border-radius: 39% 61% 36% 64% / 64% 38% 62% 36%; }
+  }
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+}
+
+/* ----- Theme tokens ----- */
+:root {
+  --bg: #f3f4ea;
+  --bg2: #eaecdd;
+  --surface: #ffffff;
+  --ink: #14241a;
+  --muted: #566256;
+  --faint: #8a9387;
+  --line: #dfe1d2;
+  --forest: #123524;     /* deep forest — primary */
+  --leaf: #2e7d4f;       /* mid leaf green */
+  --leaf-soft: #b7dcc2;
+  --lime: #c6f24e;       /* energetic pop */
+  --cream: #f7f7ef;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0a1410;
+  --bg2: #0f1c15;
+  --surface: #122019;
+  --ink: #eaf0e6;
+  --muted: #94a89a;
+  --faint: #6f8275;
+  --line: #243a2d;
+  --forest: #0e3322;
+  --leaf: #5cc488;
+  --leaf-soft: #1f4631;
+  --lime: #c6f24e;
+  /* cream is the FOREGROUND used on green surfaces — must stay light in both themes */
+  --cream: #eef3ec;
+  color-scheme: dark;
+}
+
+/* ----- Base ----- */
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  ::selection { background: var(--lime); color: #14241a; }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+}
+
+/* ----- Components ----- */
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8; }
+  .measure { @apply mx-auto w-full max-w-[860px] px-5 sm:px-8; }
+
+  .kicker {
+    @apply inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.22em] text-leaf;
+  }
+  .kicker::before {
+    content: '';
+    @apply inline-block h-2 w-2 rounded-full bg-lime;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-forest px-7 py-3.5 font-sans text-sm font-bold uppercase tracking-wider text-cream transition-all duration-300;
+  }
+  .btn:hover { @apply -translate-y-0.5 bg-leaf shadow-lg shadow-leaf/30; }
+  .btn-lime { @apply bg-lime text-forest; }
+  .btn-lime:hover { @apply bg-lime shadow-lime/40; }
+  .btn-ghost {
+    @apply border border-line bg-transparent text-ink;
+  }
+  .btn-ghost:hover { @apply border-leaf bg-transparent text-leaf shadow-none; }
+
+  .pill {
+    @apply inline-block rounded-full border border-line px-3 py-1 font-sans text-[0.68rem] font-bold uppercase tracking-widest text-muted transition-colors;
+  }
+  .pill:hover { @apply border-leaf text-leaf; }
+
+  .arrow-link {
+    @apply inline-flex items-center gap-1.5 font-sans text-sm font-bold uppercase tracking-wider text-ink transition-colors;
+  }
+  .arrow-link svg { @apply transition-transform duration-300; }
+  .arrow-link:hover { @apply text-leaf; }
+  .arrow-link:hover svg { @apply translate-x-1; }
+
+  /* Card */
+  .card {
+    @apply flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-all duration-500;
+  }
+  .card:hover { @apply -translate-y-1.5 border-leaf-soft shadow-xl shadow-forest/5; }
+
+  /* Inputs */
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-4 py-3 font-sans text-sm text-ink transition-colors;
+  }
+  .field::placeholder { color: var(--faint); }
+  .field:focus { @apply border-leaf outline-none; }
+
+  /* Reveal on scroll */
+  .reveal { @apply translate-y-6 opacity-0 transition-all duration-700 ease-out; }
+  .reveal.in { @apply translate-y-0 opacity-100; }
+
+  /* Prose — article body. Centered, comfortably WIDE measure. */
+  .prose {
+    @apply font-sans text-[1.18rem] leading-[1.85] text-ink/90;
+  }
+  .prose > * + * { @apply mt-6; }
+  .prose h2 { @apply mt-12 text-3xl sm:text-4xl scroll-mt-28; }
+  .prose h3 { @apply mt-9 text-2xl scroll-mt-28; }
+  .prose h4 { @apply mt-7 font-sans text-base font-bold uppercase tracking-wider text-leaf; }
+  .prose p { @apply text-ink/90; }
+  .prose a { @apply font-medium text-leaf underline decoration-lime decoration-2 underline-offset-4; }
+  .prose a:hover { @apply text-forest; }
+  .prose ul { @apply list-disc pl-6; }
+  .prose ol { @apply list-decimal pl-6; }
+  .prose li { @apply mt-2; }
+  .prose strong { @apply font-bold text-ink; }
+  .prose img { @apply my-9 w-full rounded-3xl border border-line; }
+  .prose hr { @apply my-12 border-0 border-t border-line; }
+  .prose blockquote {
+    @apply my-10 rounded-3xl border-l-4 border-leaf bg-leaf-soft/40 px-7 py-6 font-display text-2xl font-medium not-italic leading-snug text-ink sm:text-3xl;
+  }
+  .prose code { @apply rounded-md bg-bg2 px-1.5 py-0.5 font-mono text-[0.85em]; }
+  .prose pre { @apply overflow-x-auto rounded-2xl border border-line bg-bg2 p-5; }
+  .prose pre code { @apply bg-transparent p-0; }
+  .prose :first-child { @apply mt-0; }
+  .prose > p:first-of-type::first-letter {
+    @apply font-display text-leaf;
+    float: left; font-size: 4rem; line-height: 0.78; padding: 0.06em 0.14em 0 0; font-weight: 700;
+  }
+
+  /* Section heading */
+  .section-head { @apply mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5; }
+
+  /* Ad slot */
+  .ad-slot { @apply my-12 text-center; }
+  .ad-slot .ad-label { @apply mb-2 block font-sans text-[0.6rem] uppercase tracking-[0.24em] text-faint; }
+  .ad-slot ins { @apply block; }
+  .ad-placeholder { @apply grid min-h-[110px] place-items-center rounded-2xl border border-dashed border-line font-sans text-sm text-faint; }
+}
+
+/* Marquee helper */
+.marquee-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  animation: var(--animate-marquee);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .marquee-track { animation: none !important; }
+}

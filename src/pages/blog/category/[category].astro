@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { slugify } from '../../../consts';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  const categories = [...new Set(posts.map((post) => post.data.category))];
+  return categories.map((category) => ({
+    params: { category: slugify(category) },
+    props: {
+      categoryName: category,
+      posts: posts.filter((post) => post.data.category === category).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { categoryName, posts } = Astro.props;
+---
+
+<BaseLayout title={categoryName} description={`${posts.length} ${categoryName} ${posts.length === 1 ? 'piece' : 'pieces'} from the Warlife journal.`}>
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="pointer-events-none absolute right-[-5%] top-[-30%] -z-10 h-[40vh] w-[40vh] rounded-full bg-leaf/15 blur-[90px]"></div>
+    <div class="wrap py-14 sm:py-20">
+      <span class="kicker">Theme</span>
+      <h1 class="mt-4 font-display text-5xl font-extrabold tracking-tight text-ink sm:text-7xl">{categoryName}</h1>
+      <p class="mt-4 text-lg text-muted">{posts.length} {posts.length === 1 ? 'piece' : 'pieces'} in this collection.</p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-20">
+    <div class="wrap">
+      <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((post) => <PostCard post={post} />)}</div>
+    </div>
+  </section>
+</BaseLayout>
